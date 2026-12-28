@@ -24,6 +24,7 @@ import {
 } from '../shared/security.js';
 import { z } from 'zod';
 import { generateWithLocalEngine, refineWithLocalEngine } from './localComposer.js';
+import { getRuntimeEnv } from './runtimeEnv.js';
 
 type ProviderId = 'lovable' | 'gemini' | 'groq' | 'custom' | 'local';
 
@@ -45,7 +46,7 @@ const LlmJsonResponseSchema = z.object({
 });
 
 function env(name: string): string {
-  return (process.env[name] ?? '').trim();
+  return getRuntimeEnv(name);
 }
 
 export function resolveProviderConfig(): ProviderConfig {

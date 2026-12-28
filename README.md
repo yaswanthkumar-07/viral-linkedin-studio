@@ -227,7 +227,28 @@ See [SECURITY.md](./SECURITY.md) for the full threat model and pre-public-launch
 
 ## Deployment
 
-Build and run as a single Node.js service (`npm run build && npm start`) on Render, Railway, Fly.io, or any Node 20+ host. See [DEPLOYMENT.md](./DEPLOYMENT.md) for step-by-step setup and verified cost estimates.
+### Cloudflare Workers with Static Assets (Recommended · \$0 Free Plan)
+
+Configured in `wrangler.jsonc` (`src/server/worker.ts` + `./dist` assets with `run_worker_first: ["/api/*"]` and SPA fallback):
+
+- **Root directory:** `/`
+- **Build command:** `npm run build`
+- **Deploy command:** `npx wrangler deploy`
+- **Local Workers dev / dry-run:**
+
+```bash
+npm run cf:dev       # Local Cloudflare Workers runtime
+npm run cf:dry-run   # Build + validate bundle without deploying
+npm run cf:deploy    # Build + deploy to Cloudflare Workers
+```
+
+Set optional AI secrets (`GEMINI_API_KEY`, `GROQ_API_KEY`, `LOVABLE_API_KEY`, or `AI_API_KEY` + `AI_BASE_URL`) in **Cloudflare Dashboard → Settings → Variables and Secrets** or via `npx wrangler secret put <NAME>`. For local `wrangler dev`, use `.dev.vars` (gitignored).
+
+> **Note:** In-memory rate limiting is isolate-local across Cloudflare PoPs; add a Cloudflare WAF Rate Limiting Rule before exposing paid API keys publicly.
+
+### Standalone Node.js Server (Preserved)
+
+Run `npm run build && npm start` on any Node 20+ host (`http://127.0.0.1:4173`). See [DEPLOYMENT.md](./DEPLOYMENT.md) for full details and verified cost estimates.
 
 ---
 

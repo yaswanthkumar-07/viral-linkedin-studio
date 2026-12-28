@@ -3,9 +3,20 @@ import {
   scanAndSanitizeUntrustedText,
   validateSafeGithubRepoUrl,
 } from '../shared/security.js';
+import { getRuntimeEnv } from './runtimeEnv.js';
 
 const MAX_README_BYTES = 16_000;
 const FETCH_TIMEOUT_MS = 10_000;
+
+function decodeBase64Utf8(base64: string): string {
+  const clean = base64.replace(/\s+/g, '');
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+}
 
 async function fetchGithubJson<T>(url: string): Promise<T> {
   const controller = new AbortController();
@@ -14,7 +25,7 @@ async function fetchGithubJson<T>(url: string): Promise<T> {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'ViralLinkedInStudio/1.0',
   };
-  const token = (process.env.GITHUB_TOKEN ?? '').trim();
+  const token = getRuntimeEnv('GITHUB_TOKEN');
   if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
@@ -82,9 +93,7 @@ export async function analyzeGithubRepository(rawUrl: string): Promise<GithubRep
       `${apiBase}/readme`
     );
     if (readmeJson.content && readmeJson.encoding === 'base64') {
-      const decoded = Buffer.from(readmeJson.content, 'base64')
-        .toString('utf8')
-        .slice(0, MAX_README_BYTES);
+      const decoded = decodeBase64Utf8(readmeJson.content).slice(0, MAX_README_BYTES);
       const scan = scanAndSanitizeUntrustedText(decoded);
       if (scan.flagged) {
         warnings.push(

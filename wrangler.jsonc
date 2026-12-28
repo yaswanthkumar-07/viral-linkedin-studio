@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "viral-linkedin-studio",
+  "main": "./src/server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "RATE_LIMIT_MAX_PER_MIN": "12",
+    "RATE_LIMIT_MAX_PER_HOUR": "60",
+    "MAX_CONCURRENT_REQUESTS": "4",
+    "REQUEST_TIMEOUT_MS": "25000"
+  }
+}

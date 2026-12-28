@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-server/
+build/
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & caches
+*.log
+npm-debug.log*
+.cache/
+.vite/
+.eslintcache
+coverage/
+
+# Temporary & OS files
+tmp/
+temp/
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor & IDE configuration
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local deployment configuration
+.vercel/
+.netlify/
+.wrangler/
+
+# Internal AI execution tracking (kept locally, excluded from public repo)
+PROJECT_STATE.md
+TASKS.md

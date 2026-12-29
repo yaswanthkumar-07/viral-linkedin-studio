@@ -1,5 +1,9 @@
 # Viral LinkedIn Studio
 
+**Live Production App:** [https://viral-linkedin-studio.kyaswanth865.workers.dev](https://viral-linkedin-studio.kyaswanth865.workers.dev)
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](https://viral-linkedin-studio.kyaswanth865.workers.dev)
+![Release](https://img.shields.io/badge/Release-v1.0.0-6366F1)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -9,7 +13,9 @@
 
 **Turn achievements into opportunities.**
 
-AI-powered personal branding studio for students and early-career professionals. Transform certifications, events, projects, and learning experiences into authentic, fact-grounded LinkedIn content — complete with editing tools, feed preview, programmatic PDF carousels, cover graphics, and manual publishing preparation.
+AI-powered personal branding studio for students and early-career professionals, **released as `v1.0.0` and deployed live on Cloudflare Workers with Static Assets**. Transform certifications, events, projects, and learning experiences into authentic, fact-grounded LinkedIn content — complete with editing tools, feed preview, programmatic PDF carousels, cover graphics, and manual publishing preparation.
+
+> **Engine Status:** The deterministic **Local Grounded Engine (\$0)** is currently **active in production**. External AI providers (Google Gemini, Groq, Lovable AI Gateway, or custom OpenAI-compatible APIs) are completely **optional**.
 
 ---
 
@@ -227,28 +233,29 @@ See [SECURITY.md](./SECURITY.md) for the full threat model and pre-public-launch
 
 ## Deployment
 
-### Cloudflare Workers with Static Assets (Recommended · \$0 Free Plan)
+**Status:** Deployed live as `v1.0.0` on **Cloudflare Workers with Static Assets** at [https://viral-linkedin-studio.kyaswanth865.workers.dev](https://viral-linkedin-studio.kyaswanth865.workers.dev).
 
-Configured in `wrangler.jsonc` (`src/server/worker.ts` + `./dist` assets with `run_worker_first: ["/api/*"]` and SPA fallback):
+Configured via `wrangler.jsonc` (`src/server/worker.ts` + `./dist` assets with `run_worker_first: ["/api/*"]`, SPA fallback, and `nodejs_compat`):
 
+- **Production URL:** `https://viral-linkedin-studio.kyaswanth865.workers.dev`
+- **Worker name:** `viral-linkedin-studio`
 - **Root directory:** `/`
 - **Build command:** `npm run build`
 - **Deploy command:** `npx wrangler deploy`
-- **Local Workers dev / dry-run:**
+- **Active engine:** Local Grounded Engine (`$0`, no external API key required)
+- **Local Workers commands:**
 
 ```bash
-npm run cf:dev       # Local Cloudflare Workers runtime
+npm run cf:dev       # Run local Cloudflare Workers runtime
 npm run cf:dry-run   # Build + validate bundle without deploying
 npm run cf:deploy    # Build + deploy to Cloudflare Workers
 ```
 
-Set optional AI secrets (`GEMINI_API_KEY`, `GROQ_API_KEY`, `LOVABLE_API_KEY`, or `AI_API_KEY` + `AI_BASE_URL`) in **Cloudflare Dashboard → Settings → Variables and Secrets** or via `npx wrangler secret put <NAME>`. For local `wrangler dev`, use `.dev.vars` (gitignored).
+External AI providers (`GEMINI_API_KEY`, `GROQ_API_KEY`, `LOVABLE_API_KEY`, or `AI_API_KEY` + `AI_BASE_URL`) are optional and can be added as encrypted Worker secrets in **Cloudflare Dashboard → Settings → Variables and Secrets** or via `npx wrangler secret put <NAME>`. For local `wrangler dev`, use `.dev.vars` (gitignored).
 
 > **Note:** In-memory rate limiting is isolate-local across Cloudflare PoPs; add a Cloudflare WAF Rate Limiting Rule before exposing paid API keys publicly.
 
-### Standalone Node.js Server (Preserved)
-
-Run `npm run build && npm start` on any Node 20+ host (`http://127.0.0.1:4173`). See [DEPLOYMENT.md](./DEPLOYMENT.md) for full details and verified cost estimates.
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for full configuration details and verified provider pricing.
 
 ---
 
@@ -257,18 +264,8 @@ Run `npm run build && npm start` on any Node 20+ host (`http://127.0.0.1:4173`).
 - Does **not** connect to LinkedIn accounts, scrape LinkedIn profiles, retrieve real LinkedIn analytics, auto-publish posts, or send messages.
 - Suggested posting windows (IST default) are general guidance, not personalized audience analytics.
 - Scanned image-only certificate PDFs and raw photo OCR require a vision API or manual text entry.
-- Telugu/Hindi → English semantic translation requires a live LLM key (`GEMINI_API_KEY` or `GROQ_API_KEY`); Local Grounded Engine preserves original script verbatim.
-- All user data is stored locally in `localStorage` — no user accounts, cloud backups, or cross-device sync yet.
-
----
-
-## Future Roadmap
-
-- Vision/OCR extraction for scanned certificates and event posters.
-- Optional authenticated cloud sync (Supabase / Firebase / MongoDB Atlas) with strict per-user quotas.
-- Self-hosted `pdfjs-dist` worker for full offline/strict-CSP support.
-- Distributed rate limiting (Redis/Upstash) for multi-instance public deployments.
-- Official LinkedIn API integration only if authorized OAuth permissions and policies justify it.
+- Telugu/Hindi → English semantic translation requires an optional live LLM key (`GEMINI_API_KEY` or `GROQ_API_KEY`); Local Grounded Engine preserves original script verbatim.
+- All user data is stored locally in `localStorage` — no user accounts, cloud backups, or cross-device sync.
 
 ---
 
